@@ -1,0 +1,186 @@
+# ORBIT – Repository Structure (Revised Architecture)
+
+This version of ORBIT removes the always-running background daemon.
+
+The ESP32 communicates directly with the computer over USB HID/Serial, while the ORBIT desktop application acts as:
+- a configuration utility
+- preset manager
+- shortcut editor
+- firmware updater
+
+The actual control logic happens on the device itself.
+
+ORBIT uses:
+- Native macOS APIs
+- Native Windows APIs
+- Active window detection
+- JSON-based shortcut profiles
+- ESP32-side menu navigation + execution
+
+The focused application determines:
+- available actions
+- encoder behavior
+- menu structure
+- shortcut mappings
+
+The user rotates the encoder to browse actions and presses to execute them.
+
+---
+
+# 📁 Repository Structure
+
+```text
+orbit/
+│
+├── README.md
+├── LICENSE
+├── .gitignore
+│
+├── docs/
+│   ├── architecture.md
+│   ├── protocol.md
+│   ├── firmware-design.md
+│   ├── app-detection.md
+│   └── preset-system.md
+│
+├── firmware/
+│   └── esp32/
+│       ├── platformio.ini
+│       │
+│       ├── include/
+│       │   ├── config.h
+│       │   ├── hid_keys.h
+│       │   ├── app_profiles.h
+│       │   └── globals.h
+│       │
+│       ├── src/
+│       │   ├── main.cpp
+│       │   │
+│       │   ├── input/
+│       │   │   ├── encoder.cpp
+│       │   │   ├── encoder.h
+│       │   │   ├── button.cpp
+│       │   │   └── button.h
+│       │   │
+│       │   ├── ui/
+│       │   │   ├── menu.cpp
+│       │   │   ├── menu.h
+│       │   │   ├── display.cpp
+│       │   │   ├── display.h
+│       │   │   ├── leds.cpp
+│       │   │   ├── leds.h
+│       │   │   ├── haptics.cpp
+│       │   │   └── haptics.h
+│       │   │
+│       │   ├── system/
+│       │   │   ├── app_context.cpp
+│       │   │   ├── app_context.h
+│       │   │   ├── profiles.cpp
+│       │   │   ├── profiles.h
+│       │   │   ├── actions.cpp
+│       │   │   ├── actions.h
+│       │   │   └── state.cpp
+│       │   │
+│       │   ├── communication/
+│       │   │   ├── serial.cpp
+│       │   │   ├── serial.h
+│       │   │   ├── hid.cpp
+│       │   │   └── hid.h
+│       │   │
+│       │   └── storage/
+│       │       ├── filesystem.cpp
+│       │       ├── filesystem.h
+│       │       ├── presets_loader.cpp
+│       │       └── presets_loader.h
+│       │
+│       └── data/
+│           ├── presets/
+│           │   ├── global.json
+│           │   ├── blender.json
+│           │   ├── lightroom.json
+│           │   ├── vscode.json
+│           │   ├── premiere.json
+│           │   └── spotify.json
+│           │
+│           └── icons/
+│
+├── desktop-app/
+│   ├── package.json
+│   ├── tsconfig.json
+│   │
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── index.ts
+│   │   │   │
+│   │   │   ├── device/
+│   │   │   │   ├── serial.ts
+│   │   │   │   ├── firmware-update.ts
+│   │   │   │   └── device-manager.ts
+│   │   │   │
+│   │   │   ├── profiles/
+│   │   │   │   ├── profile-loader.ts
+│   │   │   │   ├── profile-validator.ts
+│   │   │   │   ├── profile-exporter.ts
+│   │   │   │   └── shortcuts-db.ts
+│   │   │   │
+│   │   │   ├── os/
+│   │   │   │   ├── windows-focus.ts
+│   │   │   │   ├── mac-focus.ts
+│   │   │   │   ├── app-mapper.ts
+│   │   │   │   └── app-list.ts
+│   │   │   │
+│   │   │   └── utils/
+│   │   │       ├── logger.ts
+│   │   │       └── paths.ts
+│   │   │
+│   │   └── ui/
+│   │       ├── pages/
+│   │       │   ├── dashboard.tsx
+│   │       │   ├── presets.tsx
+│   │       │   ├── shortcuts.tsx
+│   │       │   ├── firmware.tsx
+│   │       │   └── settings.tsx
+│   │       │
+│   │       ├── components/
+│   │       │   ├── app-card.tsx
+│   │       │   ├── shortcut-list.tsx
+│   │       │   ├── encoder-preview.tsx
+│   │       │   └── preset-editor.tsx
+│   │       │
+│   │       └── styles/
+│   │
+│   └── assets/
+│
+├── shared/
+│   ├── presets-schema/
+│   │   ├── preset.schema.json
+│   │   └── action.schema.json
+│   │
+│   ├── actions/
+│   │   ├── blender-actions.json
+│   │   ├── lightroom-actions.json
+│   │   ├── premiere-actions.json
+│   │   ├── vscode-actions.json
+│   │   └── global-actions.json
+│   │
+│   └── keymaps/
+│       ├── windows.json
+│       └── macos.json
+│
+├── scripts/
+│   ├── build-firmware.sh
+│   ├── flash-esp32.sh
+│   ├── export-presets.sh
+│   └── package-app.sh
+│
+├── tools/
+│   ├── preset-generator/
+│   ├── shortcut-importer/
+│   └── hid-debugger/
+│
+└── .github/
+    ├── workflows/
+    │   ├── firmware-build.yml
+    │   └── desktop-build.yml
+    │
+    └── ISSUE_TEMPLATE/

@@ -1,0 +1,345 @@
+ORBIT Firmware Implementation Plan
+
+This firmware is the runtime system for ORBIT.
+
+The ESP32:
+- receives focused app context from desktop app
+- loads matching profile
+- renders menus
+- navigates actions
+- executes HID shortcuts
+- controls LEDs/haptics/display
+- manages state internally
+
+The desktop app is only:
+- profile manager
+- app detector
+- firmware updater
+
+The ESP32 becomes the actual operating system of ORBIT.
+
+==================================================
+FINAL FIRMWARE STRUCTURE
+==================================================
+
+firmware/esp32/
+
+├── platformio.ini
+│
+├── include/
+│   ├── config.h
+│   ├── globals.h
+│   ├── pinout.h
+│   ├── hid_keys.h
+│   └── types.h
+│
+├── src/
+│   ├── main.cpp
+│   │
+│   ├── input/
+│   │   ├── encoder.cpp
+│   │   ├── encoder.h
+│   │   ├── button.cpp
+│   │   ├── button.h
+│   │   ├── touch.cpp
+│   │   └── touch.h
+│   │
+│   ├── ui/
+│   │   ├── menu.cpp
+│   │   ├── menu.h
+│   │   ├── display.cpp
+│   │   ├── display.h
+│   │   ├── leds.cpp
+│   │   ├── leds.h
+│   │   ├── haptics.cpp
+│   │   └── haptics.h
+│   │
+│   ├── system/
+│   │   ├── state.cpp
+│   │   ├── state.h
+│   │   ├── app_context.cpp
+│   │   ├── app_context.h
+│   │   ├── profiles.cpp
+│   │   ├── profiles.h
+│   │   ├── actions.cpp
+│   │   ├── actions.h
+│   │   ├── navigation.cpp
+│   │   └── navigation.h
+│   │
+│   ├── communication/
+│   │   ├── serial.cpp
+│   │   ├── serial.h
+│   │   ├── hid.cpp
+│   │   └── hid.h
+│   │
+│   └── storage/
+│       ├── filesystem.cpp
+│       ├── filesystem.h
+│       ├── preset_loader.cpp
+│       └── preset_loader.h
+│
+├── data/
+│   ├── presets/
+│   │   ├── global.json
+│   │   ├── blender.json
+│   │   ├── lightroom.json
+│   │   ├── premiere.json
+│   │   ├── vscode.json
+│   │   └── spotify.json
+│   │
+│   └── icons/
+│
+└── lib/
+
+==================================================
+CORE FIRMWARE ARCHITECTURE
+==================================================
+
+Firmware is divided into 6 systems:
+
+1. Input
+2. UI
+3. System
+4. Profiles
+5. Communication
+6. Storage
+
+==================================================
+1. MAIN.CPP — THE CENTRAL LOOP
+==================================================
+
+Responsibilities:
+- initialize hardware
+- initialize USB
+- initialize filesystem
+- start UI
+- process inputs
+- update menus
+- execute actions
+
+Main Loop Flow:
+
+BOOT
+ ↓
+Initialize Hardware
+ ↓
+Load Profiles
+ ↓
+Wait for App Context
+ ↓
+Receive Focused App
+ ↓
+Load Matching Menu
+ ↓
+User Rotates Encoder
+ ↓
+Navigate Menu
+ ↓
+User Presses Encoder
+ ↓
+Execute HID Action
+ ↓
+Update LEDs/UI
+
+==================================================
+2. INPUT SYSTEM
+==================================================
+
+encoder.cpp
+- reads rotary encoder
+- detects direction
+- handles acceleration
+- debounces movement
+
+button.cpp
+- detects single click
+- detects hold
+- detects double click
+
+touch.cpp
+- handles touch interactions
+- optional future gesture support
+
+==================================================
+3. UI SYSTEM
+==================================================
+
+menu.cpp
+- maintains menu tree
+- tracks selected item
+- handles submenu navigation
+
+display.cpp
+- OLED/TFT rendering
+- menu text
+- icons
+- animations
+
+leds.cpp
+- mode colors
+- pulse animations
+- idle effects
+
+haptics.cpp
+- click feedback
+- confirmation pulses
+
+==================================================
+4. SYSTEM LAYER
+==================================================
+
+state.cpp
+Stores:
+- active app
+- current menu
+- selected action
+- device state
+
+app_context.cpp
+Receives focused app from desktop app.
+
+profiles.cpp
+- parses JSON
+- builds menu trees
+- registers actions
+
+actions.cpp
+Executes HID shortcuts.
+
+navigation.cpp
+Maps encoder movement to menu navigation.
+
+==================================================
+5. COMMUNICATION LAYER
+==================================================
+
+serial.cpp
+Handles:
+- app focus updates
+- debug logs
+- profile sync
+
+hid.cpp
+Handles:
+- keyboard shortcuts
+- media keys
+- HID execution
+
+==================================================
+6. STORAGE SYSTEM
+==================================================
+
+filesystem.cpp
+Uses:
+- LittleFS or SPIFFS
+
+Stores:
+- presets
+- settings
+- icons
+
+preset_loader.cpp
+Loads JSON preset files dynamically.
+
+==================================================
+JSON PROFILE STRUCTURE
+==================================================
+
+Example:
+
+{
+  "app": "blender",
+  "color": "#ff6600",
+  "menu": [
+    {
+      "name": "Grab",
+      "shortcut": "G"
+    },
+    {
+      "name": "Rotate",
+      "shortcut": "R"
+    },
+    {
+      "name": "Scale",
+      "shortcut": "S"
+    }
+  ]
+}
+
+==================================================
+INPUT → ACTION FLOW
+==================================================
+
+Encoder Rotate
+ ↓
+navigation.cpp
+ ↓
+menu.cpp updates selection
+ ↓
+display.cpp redraws UI
+ ↓
+User Press
+ ↓
+actions.cpp
+ ↓
+hid.cpp
+ ↓
+Keyboard Shortcut Sent
+ ↓
+LED/Haptic Feedback
+
+==================================================
+IMPORTANT IMPLEMENTATION RULES
+==================================================
+
+1. Never hardcode app behavior
+Everything must come from JSON profiles.
+
+2. Keep HID execution isolated
+UI and HID logic should remain separate.
+
+3. Menu system must stay generic
+Should support any future app.
+
+4. Encoder logic must stay responsive
+Avoid blocking code.
+
+==================================================
+RECOMMENDED BUILD ORDER
+==================================================
+
+PHASE 1
+- Encoder input
+- Button press
+- Serial debug
+
+PHASE 2
+- HID keyboard output
+- Simple shortcuts
+
+PHASE 3
+- Menu system
+- OLED rendering
+
+PHASE 4
+- JSON profile loading
+
+PHASE 5
+- App context switching
+
+PHASE 6
+- LEDs + haptics polish
+
+==================================================
+WHAT MAKES THIS SYSTEM GOOD
+==================================================
+
+- firmware owns interaction
+- desktop app stays lightweight
+- menus are data-driven
+- profiles scale infinitely
+- no heavy daemon required
+- ESP32 behaves like a dedicated hardware appliance
+
+ORBIT becomes:
+a hardware-native contextual command console instead of a traditional macro pad.

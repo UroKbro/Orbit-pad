@@ -1,0 +1,8 @@
+{
+  "app": "global",
+  "color": "#00aaff",
+  "menu": [
+    { "name": "Volume Up", "shortcut": "VOLUME_UP" },
+    { "name": "Volume Down", "shortcut": "VOLUME_DOWN" }
+  ]
+}
