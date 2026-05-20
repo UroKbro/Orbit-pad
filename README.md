@@ -15,6 +15,7 @@ No more static macro pads. ORBIT is a **living control surface** that evolves wi
 - [🎛️ Key Features](#️-key-features)
 - [⚙️ System Overview](#️-system-overview)
 - [🔃 Architecture](#-architecture)
+- [🧩 Firmware Status](#-firmware-status)
 - [🚀 Getting Started](#-getting-started)
 - [📂 Project Structure](#-project-structure)
 - [🎚️ Preset System](#️-preset-system)
@@ -75,17 +76,23 @@ graph TD
 
 ---
 
+## 🧩 Firmware Status
+
+- Firmware skeleton is implemented under [firmware/esp32](firmware/esp32).
+- Module layout follows the plan in [docs/firmware-architecture.md](docs/firmware-architecture.md).
+- Build order and next milestones are tracked in [docs/firmware-development.md](docs/firmware-development.md).
+
 ## 🚀 Getting Started
 
 ### 1. Hardware Setup
 1. Connect your **ESP32-S3** dev board.
-2. Ensure you have the **WS2812 LED** and **DRV2605L** wires correctly (see `/docs/wiring.md`).
+2. Ensure your **encoder**, **LED ring**, and **haptics** wiring is ready (wiring doc TBD).
 
 ### 2. Flash Firmware
 Using **PlatformIO**:
 ```bash
 # Navigate to firmware directory
-cd firmware
+cd firmware/esp32
 # Upload to device
 pio run --target upload
 ```
@@ -104,20 +111,20 @@ npm run dev
 
 ```text
 orbit/
-├── firmware/      # ESP32-S3 C++ code (PlatformIO/Arduino)
-├── desktop-app/   # Node.js/Tauri background daemon
-├── Shared/        # Unified protocols and preset definitions
-│   ├── Constants/ # Shared IDs and event types
-│   ├── Presets/   # App-specific configuration files (JSON)
-│   └── Protocol/  # Communication message structures
-└── docs/          # Hardware schematics and API references
+├── firmware/
+│   └── esp32/      # ESP32-S3 firmware (PlatformIO/Arduino)
+├── desktop-app/    # Background app (planned)
+├── Shared/         # Cross-layer schemas (planned)
+├── docs/           # Architecture and build notes
+├── scripts/        # Utilities and tooling
+└── tools/          # Dev tools
 ```
 
 ---
 
 ## 🎚️ Preset System
 
-Presets define how ORBIT behaves for specific applications. They are stored in `Shared/Presets/`.
+Presets define how ORBIT behaves for specific applications. Firmware presets currently live in `firmware/esp32/data/presets/`.
 
 **Example: Spotify Profile (`spotify.json`)**
 ```json
@@ -156,7 +163,7 @@ Presets define how ORBIT behaves for specific applications. They are stored in `
 
 ## 📄 License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
+License not specified yet.
 
 ---
 
